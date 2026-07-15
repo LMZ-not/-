@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑图书 - 图书管理借阅系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="brand" th:href="@{/index}">📚 图书管理借阅系统</a>
+        <div class="nav-links">
+            <a th:href="@{/index}">首页</a>
+            <a th:href="@{/books}" class="active">图书列表</a>
+            <a th:href="@{/borrows}">我的借阅</a>
+            <th:block th:if="${user.isAdmin()}">
+                <a th:href="@{/book-add}">添加图书</a>
+                <a th:href="@{/borrows-all}">全部借阅</a>
+            </th:block>
+            <span class="user-info">
+                👤 <span th:text="${user.username}">admin</span>
+                <span class="role-badge admin">管理员</span>
+            </span>
+            <a th:href="@{/logout}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card" style="max-width:700px; margin:0 auto;">
+            <div class="card-title">✏️ 编辑图书信息</div>
+
+            <form th:action="@{/book-edit}" method="post">
+                <input type="hidden" name="id" th:value="${book.id}">
+
+                <div class="form-group">
+                    <label>书名 <span style="color:#ff4d4f;">*</span></label>
+                    <input type="text" name="title" th:value="${book.title}" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>作者</label>
+                        <input type="text" name="author" th:value="${book.author}">
+                    </div>
+                    <div class="form-group">
+                        <label>ISBN</label>
+                        <input type="text" name="isbn" th:value="${book.isbn}">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>出版社</label>
+                        <input type="text" name="publisher" th:value="${book.publisher}">
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <select name="category">
+                            <option value="">请选择分类</option>
+                            <option th:each="cat : ${ {'文学','科幻','计算机','历史','哲学','经济','教育','艺术','其他'} }"
+                                    th:value="${cat}" th:text="${cat}"
+                                    th:selected="${cat == book.category}">文学</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>总库存</label>
+                        <input type="number" name="totalCopies" th:value="${book.totalCopies}" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>当前可借数量</label>
+                        <input type="text" th:value="${book.availableCopies}" readonly
+                               style="background:#f5f5f5; color:#999;">
+                        <small style="color:#999;">（由系统自动管理）</small>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <a th:href="@{/books}" class="btn btn-outline">取消</a>
+                    <button type="submit" class="btn btn-primary">💾 保存修改</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 图书管理借阅系统
+    </div>
+</body>
+</html>

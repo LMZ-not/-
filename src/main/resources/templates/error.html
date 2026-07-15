@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出错了 - 图书管理借阅系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh; background:#f0f2f5;">
+    <div style="text-align:center;">
+        <h1 style="font-size:72px; color:#d9d9d9; margin-bottom:8px;">Oops!</h1>
+        <p style="font-size:18px; color:#999; margin-bottom:24px;">页面出错了，请稍后重试</p>
+        <a th:href="@{/index}" class="btn btn-primary">🏠 返回首页</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页 - 图书管理借阅系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <a class="brand" th:href="@{/index}">📚 图书管理借阅系统</a>
+        <div class="nav-links">
+            <a th:href="@{/index}" class="active">首页</a>
+            <a th:href="@{/books}">图书列表</a>
+            <a th:href="@{/borrows}">我的借阅</a>
+            <th:block th:if="${user.isAdmin()}">
+                <a th:href="@{/book-add}">添加图书</a>
+                <a th:href="@{/borrows-all}">全部借阅</a>
+            </th:block>
+            <span class="user-info">
+                👤 <span th:text="${user.username}">admin</span>
+                <span class="role-badge" th:classappend="${user.isAdmin()} ? 'admin' : ''"
+                      th:text="${user.isAdmin()} ? '管理员' : '用户'">管理员</span>
+            </span>
+            <a th:href="@{/logout}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 style="margin-bottom:24px; font-size:22px; color:#001529;">
+            欢迎回来，<span th:text="${user.username}">admin</span> 👋
+        </h1>
+
+        <!-- 统计卡片 -->
+        <div class="stats-row">
+            <div class="stat-card primary">
+                <div class="stat-number" th:text="${totalBooks}">0</div>
+                <div class="stat-label">📖 馆藏图书总数</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-number" th:text="${totalBooks}">0</div>
+                <div class="stat-label">📋 系统中图书</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-number">✓</div>
+                <div class="stat-label">✅ 系统运行正常</div>
+            </div>
+        </div>
+
+        <!-- 快速操作 -->
+        <div class="card">
+            <div class="card-title">🚀 快速操作</div>
+            <div class="btn-group">
+                <a th:href="@{/books}" class="btn btn-primary">📖 浏览图书</a>
+                <a th:href="@{/borrows}" class="btn btn-success">📋 我的借阅</a>
+                <th:block th:if="${user.isAdmin()}">
+                    <a th:href="@{/book-add}" class="btn btn-warning">➕ 添加图书</a>
+                    <a th:href="@{/borrows-all}" class="btn btn-outline">📊 全部借阅记录</a>
+                </th:block>
+            </div>
+        </div>
+
+        <!-- 系统说明 -->
+        <div class="card">
+            <div class="card-title">📌 使用说明</div>
+            <div style="line-height:2; color:#666; font-size:14px;">
+                <p>1. 在 <strong>图书列表</strong> 中浏览和搜索图书，点击"借阅"即可借书</p>
+                <p>2. 在 <strong>我的借阅</strong> 中查看借阅记录，点击"归还"完成还书</p>
+                <p>3. 每本图书有库存限制，借完即止；归还后库存自动恢复</p>
+                <th:block th:if="${user.isAdmin()}">
+                    <p>4. <strong>管理员</strong> 可添加、编辑、删除图书，查看全部借阅记录</p>
+                </th:block>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 图书管理借阅系统 · Spring Boot + MyBatis + Thymeleaf
+    </div>
+</body>
+</html>
