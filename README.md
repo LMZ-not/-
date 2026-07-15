@@ -86,21 +86,63 @@ library-management/
     └── templates/                  # Thymeleaf 页面模板
 ```
 
-## 核心设计
+## 系统架构
 
-### 防超借机制
+```mermaid
+graph TD
+    A[浏览器] --> B[Thymeleaf 模板引擎]
+    B --> C[Spring Boot Controllers]
+    C --> D[Service 业务层]
+    D --> E[MyBatis Mapper]
+    E --> F[(MySQL 8.0)]
 
-借阅时使用 SQL 原子更新：
+    C --> G[LoginInterceptor<br/>Session 认证]
+    C --> H[角色校验<br/>admin / user]
+```
+
+## 核心设计亮点
+
+### 🔒 防超借机制（原子 UPDATE）
+
+借阅不使用 `SELECT + UPDATE` 两步操作（存在并发竞态），而是将"检查+扣减"合并为一条原子 SQL：
 
 ```sql
 UPDATE books SET available_copies = available_copies - 1
 WHERE id = ? AND available_copies > 0
+-- 受影响行数 = 0 → 库存不足
 ```
 
-通过 `@Transactional` 注解确保借阅（减库存+创建记录）和归还（更新记录+恢复库存）的数据一致性。
+配合 `@Transactional` 保证借阅（减库存 + 创建记录）和归还（更新记录 + 恢复库存）的强一致性：
 
-### 权限控制
+```java
+@Transactional(rollbackFor = Exception.class)
+public BorrowRecord borrow(Long userId, Long bookId) {
+    int affected = bookMapper.decreaseAvailableCopies(bookId);  // 原子扣减
+    if (affected == 0) throw new RuntimeException("库存不足");
+    borrowMapper.insert(record);  // 创建借阅记录
+    return record;
+}
+```
 
-- **Spring Interceptor**: 拦截所有请求，未登录重定向到登录页
-- **角色校验**: Controller 层校验 `user.isAdmin()`，普通用户无法访问管理功能
-- **BCrypt**: 密码加密存储，安全验证
+### 🛡️ 权限控制
+
+| 机制 | 实现 |
+|------|------|
+| 登录认证 | `HandlerInterceptor#preHandle()` → Session 校验 → 未登录跳转 `/login` |
+| 密码安全 | BCrypt 加密存储，`BCryptPasswordEncoder.matches()` 验证 |
+| 角色控制 | Controller 层 `user.isAdmin()` 判断 → 普通用户无法访问管理接口 |
+| 路径白名单 | `/login`, `/register`, `/css/**` 排除拦截 |
+
+### 📊 数据库设计（3 表 + 索引）
+
+- `users` — 用户表（`UNIQUE KEY(username)`）
+- `books` — 图书表（`UNIQUE KEY(isbn)`，`total_copies` 总库存 / `available_copies` 可借数量分离）
+- `borrow_records` — 借阅记录（`INDEX(user_id, book_id, status)` 加速查询）
+
+## 页面截图
+
+> 💡 启动项目后截图替换以下占位，提升简历效果
+
+| 登录页 | 图书列表 | 我的借阅 |
+|--------|----------|----------|
+| 登录表单 + 注册入口 | 搜索框 + 库存状态 + 借阅按钮 | 借阅历史 + 归还操作 |
